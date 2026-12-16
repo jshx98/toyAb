@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Abduvalijon &amp; Sabinaoy — To‘y Taklifnomasi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
+
+    :root {
+      --bg-light: #fff5f9;
+      --bg-card: #ffffff;
+      --pink-bright: #ec4899;
+      --pink-hot: #f43f5e;
+      --ink-dark: #4a0e32;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #ffffff 0%, #ffe4f1 48%, #ffd1e8 100%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(236, 72, 153, 0.2);
+      box-shadow: 0 12px 32px rgba(236, 72, 153, 0.13);
+    }
+
+    .pink-pill {
+      background: linear-gradient(135deg, #ff4d94 0%, #ec4899 55%, #f43f5e 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 34px rgba(236, 72, 153, 0.35);
+    }
+
+    .node-active-mint {
+      border: 2px solid #ec4899;
+      background: linear-gradient(135deg, #fff0f7 0%, #ffffff 100%);
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.18);
+      transform: scale(1.01);
+    }
+
+    .node-active-coral {
+      border: 2px solid #f43f5e;
+      background: linear-gradient(135deg, #fff1f2 0%, #ffffff 100%);
+      box-shadow: 0 8px 24px rgba(244, 63, 94, 0.18);
+      transform: scale(1.01);
+    }
+
+    .choice-btn {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .choice-btn:active {
+      transform: scale(0.96);
+    }
+
+    .fade-up {
+      animation: fadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Falling Hearts Background */
+    .falling-heart {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: heartFall linear infinite;
+    }
+
+    @keyframes heartFall {
+      0% {
+        transform: translateY(-10vh) translateX(0px) rotate(-12deg) scale(var(--h-scale, 1));
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--h-opacity, 0.7);
+      }
+      50% {
+        transform: translateY(50vh) translateX(var(--h-sway, 24px)) rotate(14deg) scale(var(--h-scale, 1));
+        opacity: var(--h-opacity, 0.7);
+      }
+      88% {
+        opacity: var(--h-opacity, 0.65);
+      }
+      100% {
+        transform: translateY(112vh) translateX(calc(var(--h-sway, 24px) * -0.7)) rotate(-16deg) scale(var(--h-scale, 1));
+        opacity: 0;
+      }
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 99px;
+      background: currentColor;
+    }
+    .playing .eq-bar:nth-child(1) { animation: eqBounce 0.75s ease-in-out infinite; }
+    .playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite; }
+    .playing .eq-bar:nth-child(3) { animation: eqBounce 0.68s ease-in-out 0.3s infinite; }
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 60;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="heartsContainer" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-lg mx-auto px-4 pt-4 pb-12">
+    <!-- Persistent Top Bar with Single Music Mute/Unmute Button -->
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 mb-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-pink-500 shrink-0"></span>
+        <span id="tgStatusText" class="text-xs font-bold text-pink-900 truncate">Abduvalijon &amp; Sabinaoy</span>
+      </div>
+      <button id="musicToggleBtn" type="button"
+        class="playing choice-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-300 text-xs font-bold text-pink-700 shrink-0">
+        <span id="eqIcon" class="eq-bars text-pink-500" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </span>
+        <span id="musicBtnText">Musiqani o‘chirish</span>
+      </button>
+    </div>
+
+    <!-- SCREEN 1: Welcome / Name & Relationship Entry (First screen on launch) -->
+    <section id="welcomeView" class="space-y-4 fade-up">
+      <div class="pink-pill rounded-3xl px-5 py-6 text-center">
+        <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-pink-100">
+          To‘y taklifnomasi
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">
+          Abduvalijon &amp; Sabinaoy
+        </h1>
+        <p class="text-xs sm:text-sm font-semibold text-pink-50 mt-1.5">
+          Yakshanba · 20 Dekabr 2026 · 14:00
+        </p>
+        <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-[11px] font-semibold text-white">
+          <span>🎵</span>
+          <span>Izzat Shukurov — Vafodorim</span>
+        </div>
+      </div>
+
+      <form id="welcomeForm" class="glass-panel rounded-3xl p-5 space-y-4">
+        <div>
+          <label for="welcomeNameInput" class="block text-sm font-extrabold text-pink-900 mb-2 text-center">
+            Iltimos, ismingizni kiriting (men sizni nima deb chaqiraman)
+          </label>
+          <input id="welcomeNameInput" type="text" maxlength="38" required
+            placeholder="Masalan: Janobiddin Karimov"
+            class="w-full bg-pink-50/80 border-2 border-pink-200 rounded-2xl px-4 py-3.5 text-sm font-semibold text-pink-950 placeholder-pink-400 focus:outline-none focus:border-pink-500 focus:bg-white transition text-center" />
+        </div>
+
+        <button type="submit"
+          class="w-full choice-btn py-3.5 px-5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-sm font-extrabold shadow-lg shadow-pink-500/30">
+          💌 Taklifnomani ochish
+        </button>
+      </form>
+    </section>
+
+    <!-- SCREEN 2: Main Mini App (Interactive Flowchart & Downloadable Poster) -->
+    <div id="mainAppView" class="hidden space-y-4">
+      <!-- Navigation Tabs + Edit Guest Info -->
+      <div class="glass-panel rounded-2xl p-2 flex items-center justify-between gap-2">
+        <div class="inline-flex rounded-xl bg-pink-100/90 p-1" role="tablist">
+          <button id="tabFlowBtn" type="button" role="tab" aria-selected="true"
+            class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-pink-500 text-white shadow-sm transition">
+            Interaktiv
+          </button>
+          <button id="tabPosterBtn" type="button" role="tab" aria-selected="false"
+            class="px-3.5 py-1.5 text-xs font-bold rounded-lg text-pink-800 hover:text-pink-950 transition">
+            Rasm / Chop etish
+          </button>
+        </div>
+        <button id="editProfileBtn" type="button"
+          class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-xs font-bold text-pink-700 transition">
+          ✎ Ismni o‘zgartirish
+        </button>
+      </div>
+
+      <!-- TAB 1: Interactive Flowchart Experience -->
+      <main id="flowView" class="space-y-4">
+        <section class="pink-pill rounded-3xl px-5 py-5 text-center fade-up">
+          <div id="heroGuestTag" class="font-mono-code text-lg sm:text-xl font-extrabold tracking-tight break-words text-white">
+            &lt;Janobiddin aka /&gt;
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black mt-1 tracking-tight text-white">
+            20.12.26 bo‘shmisiz?
+          </h2>
+          <p class="text-xs text-pink-50 mt-1.5 font-medium">
+            Quyidagi tugmalardan birini tanlab davom eting
+          </p>
+        </section>
+
+        <div id="pathTrail" class="flex flex-wrap items-center gap-1.5 text-xs text-pink-900/75 min-h-[20px]"></div>
+
+        <section id="stepContainer" class="glass-panel rounded-3xl p-5 fade-up">
+          <div id="stepCard"></div>
+        </section>
+
+        <!-- Grand Wedding Invitation Reveal Card -->
+        <section id="inviteCard" class="hidden glass-panel rounded-3xl p-6 text-center border-2 border-pink-400/70 fade-up">
+          <p class="text-sm text-pink-700 font-semibold mb-2">
+            Demak biz sizni chin dildan taklif qilamiz!
+          </p>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-pink-950 leading-tight">
+            AZMIDDIN &amp; NUSRATOY
+          </h2>
+          <div class="text-lg sm:text-xl font-extrabold tracking-wide text-pink-500 mt-1">
+            TURMUSH QURISHMOQDA!
+          </div>
+
+          <div class="my-4 py-3 px-4 rounded-2xl bg-pink-50/90 border border-pink-200 inline-block w-full">
+            <div class="text-sm font-bold text-pink-950">Yakshanba · 20 Dekabr 2026 · 14:00</div>
+            <div id="venueDisplay" class="text-xs font-medium text-pink-700 mt-1">Samarqand, O‘zbekiston</div>
+          </div>
+
+          <!-- Countdown Timer -->
+          <div class="grid grid-cols-4 gap-2 mb-5">
+            <div class="rounded-xl bg-pink-50 py-2.5 px-1 border border-pink-200">
+              <div id="cdDays" class="font-mono-code text-lg font-extrabold text-pink-600">00</div>
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-pink-800/75">Kun</div>
+            </div>
+            <div class="rounded-xl bg-pink-50 py-2.5 px-1 border border-pink-200">
+              <div id="cdHours" class="font-mono-code text-lg font-extrabold text-pink-600">00</div>
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-pink-800/75">Soat</div>
+            </div>
+            <div class="rounded-xl bg-pink-50 py-2.5 px-1 border border-pink-200">
+              <div id="cdMins" class="font-mono-code text-lg font-extrabold text-pink-600">00</div>
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-pink-800/75">Daqiqa</div>
+            </div>
+            <div class="rounded-xl bg-pink-50 py-2.5 px-1 border border-pink-200">
+              <div id="cdSecs" class="font-mono-code text-lg font-extrabold text-pink-600">00</div>
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-pink-800/75">Soniya</div>
+            </div>
+          </div>
+
+          <!-- RSVP Section -->
+          <div class="text-left border-t border-pink-200 pt-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-pink-800 mb-2.5">
+              Ishtirokingizni tasdiqlang
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+              <button type="button" data-rsvp="Albatta boraman"
+                class="rsvp-opt choice-btn px-3 py-2.5 rounded-xl border border-pink-400 bg-pink-50 hover:bg-pink-100 text-xs font-bold text-pink-800">
+                ✅ Albatta boraman
+              </button>
+              <button type="button" data-rsvp="Harakat qilaman"
+                class="rsvp-opt choice-btn px-3 py-2.5 rounded-xl border border-fuchsia-300 bg-fuchsia-50 hover:bg-fuchsia-100 text-xs font-bold text-fuchsia-800">
+                🤔 Harakat qilaman
+              </button>
+              <button type="button" data-rsvp="Afsus, bora olmayman"
+                class="rsvp-opt choice-btn px-3 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">
+                ❌ Bora olmayman
+              </button>
+            </div>
+
+            <input id="wishInput" type="text" maxlength="140" placeholder="Kelin-kuyovga qisqa tilak (ixtiyoriy)..."
+              class="w-full bg-pink-50/70 border border-pink-300/70 rounded-xl px-3.5 py-2.5 text-sm text-pink-950 placeholder-pink-400 focus:outline-none focus:border-pink-500 focus:bg-white mb-3" />
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button id="sendRsvpBtn" type="button"
+                class="flex-1 choice-btn py-3 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-sm font-extrabold shadow-lg shadow-pink-500/30">
+                Botga javob yuborish
+              </button>
+              <button id="openPosterFromInviteBtn" type="button"
+                class="choice-btn py-3 px-4 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 text-sm font-bold border border-pink-300">
+                Rasmni chop etish / yuklash
+              </button>
+            </div>
+
+            <div id="rsvpResultBox" class="hidden mt-3 p-3 rounded-xl bg-pink-50 border border-pink-300 text-xs text-pink-950"></div>
+          </div>
+        </section>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="restartFlowBtn" type="button"
+            class="text-xs font-bold text-pink-800 hover:text-pink-950 px-3 py-2 rounded-xl bg-white/80 hover:bg-white border border-pink-200 transition">
+            ↺ Qayta boshlash
+          </button>
+          <button id="skipToInviteBtn" type="button"
+            class="text-xs font-bold text-white bg-pink-500 hover:bg-pink-600 px-3.5 py-2 rounded-xl shadow-sm transition">
+            To‘g‘ridan-to‘g‘ri taklifnoma →
+          </button>
+        </div>
+      </main>
+
+      <!-- TAB 2: Full Flowchart Poster Generator (1080x1350 PNG Download) -->
+      <section id="posterView" class="hidden space-y-4 fade-up">
+        <div class="glass-panel rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-pink-950">Shaxsiy taklifnoma rasmi</h2>
+              <p id="posterSublabel" class="text-xs text-pink-700">Ismingiz rasmga avtomatik yozildi</p>
+            </div>
+            <span class="font-mono-code text-[11px] font-bold px-2.5 py-1 rounded-lg bg-pink-100 text-pink-700 border border-pink-300">
+              PNG · HD
+            </span>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-pink-200 bg-white shadow-xl">
+            <canvas id="posterCanvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+            <button id="downloadPngBtn" type="button"
+              class="choice-btn py-3 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-sm font-extrabold shadow-lg shadow-pink-500/30">
+              ⬇ Rasmni yuklab olish (PNG)
+            </button>
+            <button id="copyPersonalLinkBtn" type="button"
+              class="choice-btn py-3 px-4 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-800 text-sm font-bold border border-pink-300">
+              🔗 Shaxsiy havolani nusxalash
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Background Audio Element (Izzat Shukurov - Vafodorim) -->
+  <audio id="bgAudio" loop preload="auto" src="./vafodorim.mp3"></audio>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-banner px-4 py-2.5 rounded-xl bg-pink-600 text-white text-xs font-bold shadow-xl shadow-pink-500/30 max-w-[90vw] text-center"></div>
+
+  <script>
+    const WEDDING_CONFIG = {
+      groom: 'Abduvalijon',
+      bride: 'Sabinaoy',
+      dateShort: '20.12.26',
+      dateFull: '20.12.2026 · 14:00',
+      isoDate: '2026-12-20T14:00:00+05:00',
+      venue: 'Samarqand, O‘zbekiston',
+      musicVolume: 0.24
+    };
+
+    const FLOW_NODES = {
+      start: {
+        question: `${WEDDING_CONFIG.dateShort} bo‘shmisiz?`,
+        tone: 'mint',
+        options: [
+          { label: 'Yes (Bo‘shman)', next: 'freeFood', style: 'mint' },
+          { label: 'No (Bandman)', next: 'plansImportant', style: 'coral' }
+        ]
+      },
+      freeFood: {
+        question: 'Bepul ovqat va ichimliklar istaysizmi?',
+        tone: 'mint',
+        options: [
+          { label: 'Yes (Albatta!)', next: 'canDance', style: 'mint' },
+          { label: 'No (Yo‘q)', next: 'humanOrRobot', style: 'coral' }
+        ]
+      },
+      humanOrRobot: {
+        question: 'Siz insonmisiz yoki robotmi? 🤖',
+        tone: 'coral',
+        subtitle: 'Bepul oshdan bosh tortish biroz shubhali...',
+        options: [
+          { label: 'Insonman, boraman! 😄', next: 'invite', style: 'mint' },
+          { label: 'Robotman, lekin kelinglar debdi', next: 'invite', style: 'coral' }
+        ]
+      },
+      canDance: {
+        question: 'Siz raqsga tushishni bilasizmi?',
+        tone: 'mint',
+        options: [
+          { label: 'Yes (Zo‘r tushaman!)', next: 'invite', style: 'mint' },
+          { label: 'No (O‘tirib qarsak chalaman)', next: 'invite', style: 'coral' }
+        ]
+      },
+      plansImportant: {
+        question: 'Sizning rejalaringiz haqiqatan ham muhimmi?',
+        tone: 'coral',
+        options: [
+          { label: 'Yes (Ha, muhim)', next: 'respectCouple', style: 'mint' },
+          { label: 'No (Unchalik emas)', next: 'invite', style: 'coral' }
+        ]
+      },
+      respectCouple: {
+        question: `Siz ${WEDDING_CONFIG.groom} & ${WEDDING_CONFIG.bride}larni hurmat qilasizmi?`,
+        tone: 'mint',
+        options: [
+          { label: 'Albatta! 💖', next: 'invite', style: 'mint' }
+        ]
+      }
+    };
+
+    const state = {
+      rawName: 'Janobiddin',
+      formattedName: 'Janobiddin',
+      currentNode: 'start',
+      history: [],
+      selectedRsvp: 'Albatta boraman',
+      activeTab: 'flow',
+      tg: null,
+      inTelegram: false,
+      musicPlaying: false,
+      userMuted: false
+    };
+
+    const els = {
+      bgAudio: document.getElementById('bgAudio'),
+      tgStatusText: document.getElementById('tgStatusText'),
+      musicToggleBtn: document.getElementById('musicToggleBtn'),
+      musicBtnText: document.getElementById('musicBtnText'),
+      welcomeView: document.getElementById('welcomeView'),
+      welcomeForm: document.getElementById('welcomeForm'),
+      welcomeNameInput: document.getElementById('welcomeNameInput'),
+      mainAppView: document.getElementById('mainAppView'),
+      tabFlowBtn: document.getElementById('tabFlowBtn'),
+      tabPosterBtn: document.getElementById('tabPosterBtn'),
+      editProfileBtn: document.getElementById('editProfileBtn'),
+      flowView: document.getElementById('flowView'),
+      posterView: document.getElementById('posterView'),
+      heroGuestTag: document.getElementById('heroGuestTag'),
+      posterSublabel: document.getElementById('posterSublabel'),
+      pathTrail: document.getElementById('pathTrail'),
+      stepContainer: document.getElementById('stepContainer'),
+      stepCard: document.getElementById('stepCard'),
+      inviteCard: document.getElementById('inviteCard'),
+      venueDisplay: document.getElementById('venueDisplay'),
+      restartFlowBtn: document.getElementById('restartFlowBtn'),
+      skipToInviteBtn: document.getElementById('skipToInviteBtn'),
+      wishInput: document.getElementById('wishInput'),
+      sendRsvpBtn: document.getElementById('sendRsvpBtn'),
+      rsvpResultBox: document.getElementById('rsvpResultBox'),
+      openPosterFromInviteBtn: document.getElementById('openPosterFromInviteBtn'),
+      posterCanvas: document.getElementById('posterCanvas'),
+      downloadPngBtn: document.getElementById('downloadPngBtn'),
+      copyPersonalLinkBtn: document.getElementById('copyPersonalLinkBtn'),
+      toast: document.getElementById('toast'),
+      cdDays: document.getElementById('cdDays'),
+      cdHours: document.getElementById('cdHours'),
+      cdMins: document.getElementById('cdMins'),
+      cdSecs: document.getElementById('cdSecs')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2600);
+    }
+
+    function updateFormattedPreview() {
+      state.rawName = els.welcomeNameInput.value;
+      const cleaned = (state.rawName || '').trim().replace(/\s+/g, ' ');
+      state.formattedName = cleaned || 'Aziz mehmon';
+      els.heroGuestTag.textContent = `<${state.formattedName} />`;
+      els.posterSublabel.textContent = `Mehmon: ${state.formattedName}`;
+    }
+
+    // Background Music (Izzat Shukurov - Vafodorim, low volume, single Mute/Unmute button)
+    function updateMusicButton() {
+      els.musicToggleBtn.classList.toggle('playing', state.musicPlaying);
+      els.musicBtnText.textContent = state.musicPlaying
+        ? 'Musiqani o‘chirish'
+        : 'Musiqani yoqish';
+    }
+
+    function tryPlayMusic() {
+      if (state.userMuted) return;
+      els.bgAudio.volume = WEDDING_CONFIG.musicVolume;
+      const playPromise = els.bgAudio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            state.musicPlaying = true;
+            updateMusicButton();
+          })
+          .catch(() => {
+            state.musicPlaying = false;
+            updateMusicButton();
+          });
+      }
+    }
+
+    function toggleMusic() {
+      if (state.musicPlaying) {
+        state.userMuted = true;
+        els.bgAudio.pause();
+        state.musicPlaying = false;
+        updateMusicButton();
+      } else {
+        state.userMuted = false;
+        tryPlayMusic();
+      }
+    }
+
+    function setupAudioAutoplay() {
+      els.bgAudio.volume = WEDDING_CONFIG.musicVolume;
+      tryPlayMusic();
+
+      const unlockOnce = () => {
+        if (!state.userMuted && els.bgAudio.paused) {
+          tryPlayMusic();
+        }
+        document.removeEventListener('pointerdown', unlockOnce);
+        document.removeEventListener('touchstart', unlockOnce);
+        document.removeEventListener('keydown', unlockOnce);
+      };
+      document.addEventListener('pointerdown', unlockOnce, { passive: true });
+      document.addEventListener('touchstart', unlockOnce, { passive: true });
+      document.addEventListener('keydown', unlockOnce, { passive: true });
+    }
+
+    function detectInitialName() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlName = params.get('name');
+        if (urlName && urlName.trim()) {
+          return urlName.trim().slice(0, 34);
+        }
+      } catch (_) {}
+
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          const tg = window.Telegram.WebApp;
+          state.tg = tg;
+          if (tg.initData && tg.initData.length > 0) {
+            state.inTelegram = true;
+          }
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#fff5f9');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#fff5f9');
+          const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (user) {
+            const full = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+            if (full) return full.slice(0, 34);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const saved = localStorage.getItem('abduvalijon_wedding_raw_name');
+        if (saved && saved.trim()) return saved.trim().slice(0, 34);
+      } catch (_) {}
+
+      return 'Janobiddin';
+    }
+
+    function openMainApp() {
+      updateFormattedPreview();
+      try {
+        localStorage.setItem('abduvalijon_wedding_raw_name', state.rawName.trim());
+      } catch (_) {}
+
+      if (!state.userMuted) {
+        tryPlayMusic();
+      }
+
+      els.welcomeView.classList.add('hidden');
+      els.mainAppView.classList.remove('hidden');
+      renderPosterCanvas();
+      renderFlow();
+    }
+
+    function openWelcomeScreen() {
+      els.mainAppView.classList.add('hidden');
+      els.welcomeView.classList.remove('hidden');
+      els.welcomeNameInput.focus();
+    }
+
+    function renderFlow() {
+      if (state.history.length === 0) {
+        els.pathTrail.innerHTML = '<span class="text-pink-800/80 font-medium">1-qadam: Quyidagi savolga javob bering</span>';
+      } else {
+        els.pathTrail.innerHTML = state.history
+          .map(
+            (h) =>
+              `<span class="px-2.5 py-0.5 rounded-full bg-white border border-pink-200 text-pink-900 font-semibold">${h.choice}</span><span class="text-pink-500 font-bold">→</span>`
+          )
+          .join('') + `<span class="text-pink-600 font-extrabold">${state.currentNode === 'invite' ? 'Taklifnoma!' : 'Davom...'}</span>`;
+      }
+
+      if (state.currentNode === 'invite') {
+        els.stepContainer.classList.add('hidden');
+        els.inviteCard.classList.remove('hidden');
+        els.skipToInviteBtn.classList.add('hidden');
+        fireCelebration();
+        return;
+      }
+
+      els.stepContainer.classList.remove('hidden');
+      els.inviteCard.classList.add('hidden');
+      els.skipToInviteBtn.classList.remove('hidden');
+
+      const node = FLOW_NODES[state.currentNode];
+      const boxClass = node.tone === 'mint' ? 'node-active-mint' : 'node-active-coral';
+
+      els.stepCard.innerHTML = `
+        <div class="${boxClass} rounded-2xl px-4 py-5 text-center mb-4 transition-all">
+          <div class="text-base sm:text-lg font-extrabold text-pink-950 leading-snug">${node.question}</div>
+          ${node.subtitle ? `<p class="text-xs font-medium text-pink-700 mt-1.5">${node.subtitle}</p>` : ''}
+        </div>
+        <div class="grid ${node.options.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5">
+          ${node.options
+            .map((opt, idx) => {
+              const btnStyle =
+                opt.style === 'mint'
+                  ? 'bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 border-pink-500 text-white shadow-md shadow-pink-500/25'
+                  : 'bg-white hover:bg-pink-50 border-pink-300 text-pink-700';
+              return `<button type="button" data-opt-idx="${idx}" class="choice-btn py-3 px-3 rounded-xl border-2 font-bold text-sm ${btnStyle}">${opt.label}</button>`;
+            })
+            .join('')}
+        </div>
+      `;
+
+      els.stepCard.querySelectorAll('button[data-opt-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-opt-idx'));
+          const opt = node.options[idx];
+          state.history.push({ node: state.currentNode, choice: opt.label });
+          state.currentNode = opt.next;
+          renderFlow();
+        });
+      });
+    }
+
+    function fireCelebration() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 70,
+          spread: 72,
+          origin: { y: 0.65 },
+          colors: ['#ec4899', '#f43f5e', '#ff85c0', '#ffffff', '#fbcfe8']
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const isFlow = tab === 'flow';
+      els.flowView.classList.toggle('hidden', !isFlow);
+      els.posterView.classList.toggle('hidden', isFlow);
+      els.tabFlowBtn.className = isFlow
+        ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-pink-500 text-white shadow-sm transition'
+        : 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-pink-800 hover:text-pink-950 transition';
+      els.tabPosterBtn.className = !isFlow
+        ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-pink-500 text-white shadow-sm transition'
+        : 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-pink-800 hover:text-pink-950 transition';
+      els.tabFlowBtn.setAttribute('aria-selected', String(isFlow));
+      els.tabPosterBtn.setAttribute('aria-selected', String(!isFlow));
+      if (!isFlow) {
+        renderPosterCanvas();
+      }
+    }
+
+    function highlightRsvpSelection() {
+      document.querySelectorAll('.rsvp-opt').forEach((btn) => {
+        const val = btn.getAttribute('data-rsvp');
+        const active = val === state.selectedRsvp;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-pink-500', active);
+        btn.classList.toggle('bg-pink-500', active);
+        btn.classList.toggle('text-white', active);
+      });
+    }
+
+    function renderPosterCanvas() {
+      const canvas = els.posterCanvas;
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1350;
+
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#ffffff');
+      bg.addColorStop(0.55, '#fff0f7');
+      bg.addColorStop(1, '#ffe0ef');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(W / 2, 180, 40, W / 2, 180, 560);
+      glow.addColorStop(0, 'rgba(236, 72, 153, 0.14)');
+      glow.addColorStop(1, 'rgba(236, 72, 153, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      const posterHearts = [
+        [95, 130, 26, 0.25], [975, 155, 30, 0.22], [110, 560, 22, 0.2],
+        [960, 520, 28, 0.24], [85, 890, 24, 0.22], [990, 880, 26, 0.2],
+        [540, 270, 20, 0.18], [520, 845, 22, 0.18]
+      ];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      posterHearts.forEach(([hx, hy, sz, alpha]) => {
+        ctx.fillStyle = `rgba(236, 72, 153, ${alpha})`;
+        ctx.font = `${sz}px Inter, sans-serif`;
+        ctx.fillText('♥', hx, hy);
+      });
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawBracketNode(cx, cy, w, h, lines, color) {
+        const left = cx - w / 2;
+        const right = cx + w / 2;
+        const top = cy - h / 2;
+        const bot = cy + h / 2;
+        const tip = 36;
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(left + tip, top);
+        ctx.lineTo(left, cy);
+        ctx.lineTo(left + tip, bot);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(right - tip, top);
+        ctx.lineTo(right, cy);
+        ctx.lineTo(right - tip, bot);
+        ctx.stroke();
+
+        ctx.fillStyle = '#4a0e32';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 28px Inter, sans-serif';
+        const lineH = 36;
+        const startY = cy - ((lines.length - 1) * lineH) / 2;
+        lines.forEach((line, i) => {
+          ctx.fillText(line, cx, startY + i * lineH);
+        });
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, label, labelOffsetX = 0, labelOffsetY = 0, diamondEnd = false) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        if (diamondEnd) {
+          ctx.save();
+          ctx.translate(x2, y2);
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-10, -8);
+          ctx.lineTo(-20, 0);
+          ctx.lineTo(-10, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else {
+          const head = 15;
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+          ctx.stroke();
+        }
+
+        if (label) {
+          const mx = (x1 + x2) / 2 + labelOffsetX;
+          const my = (y1 + y2) / 2 + labelOffsetY;
+          ctx.save();
+          ctx.translate(mx, my);
+          let rot = angle;
+          if (rot > Math.PI / 2 || rot < -Math.PI / 2) rot += Math.PI;
+          ctx.rotate(rot);
+          ctx.font = '800 26px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(label, 0, -10);
+          ctx.restore();
+        }
+      }
+
+      const pillX = 165;
+      const pillY = 48;
+      const pillW = 750;
+      const pillH = 148;
+      roundRect(pillX, pillY, pillW, pillH, 26);
+      const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+      pillGrad.addColorStop(0, '#ff4d94');
+      pillGrad.addColorStop(0.55, '#ec4899');
+      pillGrad.addColorStop(1, '#f43f5e');
+      ctx.fillStyle = pillGrad;
+      ctx.fill();
+
+      const guestLabel = `<${state.formattedName} />`;
+      let nameFontSize = 40;
+      ctx.font = `800 ${nameFontSize}px "JetBrains Mono", monospace`;
+      while (ctx.measureText(guestLabel).width > pillW - 60 && nameFontSize > 22) {
+        nameFontSize -= 2;
+        ctx.font = `800 ${nameFontSize}px "JetBrains Mono", monospace`;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(guestLabel, W / 2, pillY + 52);
+
+      ctx.font = '800 38px Inter, sans-serif';
+      ctx.fillText(`${WEDDING_CONFIG.dateShort} bo‘shmisiz?`, W / 2, pillY + 108);
+
+      drawArrow(330, 215, 250, 290, '#ec4899', 'Yes', -24, -4, false);
+      drawArrow(740, 215, 815, 290, '#f43f5e', 'No', 24, -4, true);
+
+      drawBracketNode(270, 365, 420, 118, ['Bepul ovqat va', 'ichimliklar istaysizmi?'], '#ec4899');
+      drawBracketNode(795, 365, 420, 132, ['Sizning rejalaringiz', 'haqiqatan ham', 'muhimmi?'], '#f43f5e');
+
+      drawArrow(205, 448, 205, 650, '#ec4899', 'Yes', -16, 0, false);
+      drawArrow(355, 440, 445, 520, '#f43f5e', 'No', 20, -6, true);
+
+      roundRect(295, 535, 305, 92, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+      ctx.fillStyle = '#be123c';
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Siz insonmisiz', 447, 566);
+      ctx.fillText('yoki robotmi?', 447, 600);
+
+      drawArrow(730, 455, 535, 940, '#f43f5e', 'No', -24, 0, true);
+      drawArrow(855, 455, 855, 650, '#ec4899', 'Yes', -18, 0, false);
+
+      drawBracketNode(255, 735, 390, 114, ['Siz raqsga tushishni', 'bilasizmi?'], '#ec4899');
+      drawBracketNode(815, 735, 410, 128, [`Siz ${WEDDING_CONFIG.groom} &`, `${WEDDING_CONFIG.bride}larni`, 'hurmat qilasizmi?'], '#ec4899');
+
+      drawArrow(205, 815, 300, 945, '#ec4899', 'Yes', -22, 12, false);
+      drawArrow(315, 815, 360, 945, '#f43f5e', 'No', 24, 0, true);
+      drawArrow(835, 825, 755, 945, '#ec4899', 'Albatta', -34, -4, false);
+
+      roundRect(70, 965, 940, 345, 32);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#f9a8d4';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#9d174d';
+      ctx.font = '600 30px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Demak biz sizni taklif qilamiz! ✨', W / 2, 1025);
+
+      ctx.fillStyle = '#4a0e32';
+      ctx.font = '900 70px Inter, sans-serif';
+      ctx.fillText(`${WEDDING_CONFIG.groom.toUpperCase()} & ${WEDDING_CONFIG.bride.toUpperCase()}`, W / 2, 1105);
+
+      ctx.fillStyle = '#ec4899';
+      ctx.font = '900 54px Inter, sans-serif';
+      ctx.fillText('TURMUSH QURISHMOQDA!', W / 2, 1175);
+
+      ctx.fillStyle = '#831843';
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.fillText(WEDDING_CONFIG.dateFull, W / 2, 1235);
+
+      ctx.fillStyle = '#be185d';
+      ctx.font = '500 26px Inter, sans-serif';
+      ctx.fillText(WEDDING_CONFIG.venue, W / 2, 1278);
+    }
+
+    function updateCountdown() {
+      const target = new Date(WEDDING_CONFIG.isoDate).getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      els.cdDays.textContent = String(days).padStart(2, '0');
+      els.cdHours.textContent = String(hours).padStart(2, '0');
+      els.cdMins.textContent = String(mins).padStart(2, '0');
+      els.cdSecs.textContent = String(secs).padStart(2, '0');
+    }
+
+    function spawnFallingHearts() {
+      const container = document.getElementById('heartsContainer');
+      const colors = ['#ff4d94', '#ec4899', '#f43f5e', '#f472b6', '#fda4af', '#ffffff'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'falling-heart';
+        const size = 14 + Math.round(Math.random() * 18);
+        const color = colors[i % colors.length];
+        el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        el.style.left = `${Math.random() * 98}%`;
+        el.style.animationDuration = `${7 + Math.random() * 9}s`;
+        el.style.animationDelay = `${-Math.random() * 14}s`;
+        el.style.setProperty('--h-scale', (0.75 + Math.random() * 0.65).toFixed(2));
+        el.style.setProperty('--h-opacity', (0.35 + Math.random() * 0.45).toFixed(2));
+        el.style.setProperty('--h-sway', `${(Math.random() > 0.5 ? 1 : -1) * (16 + Math.round(Math.random() * 28))}px`);
+        container.appendChild(el);
+      }
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    // Event Listeners
+    els.musicToggleBtn.addEventListener('click', () => toggleMusic());
+
+    els.welcomeNameInput.addEventListener('input', () => updateFormattedPreview());
+
+    els.welcomeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!els.welcomeNameInput.value.trim()) {
+        showToast('Iltimos, ism va familiyangizni kiriting');
+        els.welcomeNameInput.focus();
+        return;
+      }
+      openMainApp();
+    });
+
+    els.editProfileBtn.addEventListener('click', () => openWelcomeScreen());
+    els.tabFlowBtn.addEventListener('click', () => switchTab('flow'));
+    els.tabPosterBtn.addEventListener('click', () => switchTab('poster'));
+
+    els.restartFlowBtn.addEventListener('click', () => {
+      state.currentNode = 'start';
+      state.history = [];
+      els.rsvpResultBox.classList.add('hidden');
+      renderFlow();
+    });
+
+    els.skipToInviteBtn.addEventListener('click', () => {
+      state.history = [{ node: 'start', choice: 'To‘g‘ridan-to‘g‘ri' }];
+      state.currentNode = 'invite';
+      renderFlow();
+    });
+
+    els.openPosterFromInviteBtn.addEventListener('click', () => switchTab('poster'));
+
+    document.querySelectorAll('.rsvp-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedRsvp = btn.getAttribute('data-rsvp');
+        highlightRsvpSelection();
+      });
+    });
+
+    els.sendRsvpBtn.addEventListener('click', () => {
+      const payload = {
+        guest_name: state.formattedName,
+        rsvp: state.selectedRsvp,
+        wish: els.wishInput.value.trim(),
+        event: `${WEDDING_CONFIG.groom} & ${WEDDING_CONFIG.bride}`
+      };
+
+      if (state.inTelegram && state.tg && typeof state.tg.sendData === 'function') {
+        try {
+          state.tg.sendData(JSON.stringify(payload));
+          showToast('Javobingiz Telegram botga yuborildi!');
+        } catch (_) {
+          showToast('Javobingiz saqlandi!');
+        }
+      } else {
+        els.rsvpResultBox.innerHTML = `
+          <div class="font-bold text-pink-700 mb-1">✅ Javob qabul qilindi (Sinov rejimi)</div>
+          <div><strong>Mehmon:</strong> ${payload.guest_name}</div>
+          <div><strong>Holat:</strong> ${payload.rsvp}</div>
+          ${payload.wish ? `<div><strong>Tilak:</strong> ${payload.wish}</div>` : ''}
+          <div class="text-[11px] text-pink-700/80 mt-1">Telegram bot ichidan ochilganda bu ma’lumot avtomatik botga yuboriladi.</div>
+        `;
+        els.rsvpResultBox.classList.remove('hidden');
+        fireCelebration();
+        showToast('Javobingiz tayyor!');
+      }
+    });
+
+    els.downloadPngBtn.addEventListener('click', () => {
+      renderPosterCanvas();
+      const link = document.createElement('a');
+      const safeName = state.formattedName.replace(/[^a-zA-Z0-9\u0400-\u04FF_-]+/g, '_');
+      link.download = `Abduvalijon_Sabinaoy_${safeName || 'Taklifnoma'}.png`;
+      link.href = els.posterCanvas.toDataURL('image/png');
+      link.click();
+      showToast('Shaxsiy taklifnoma PNG sifatida yuklab olindi!');
+    });
+
+    els.copyPersonalLinkBtn.addEventListener('click', () => {
+      const base = window.location.origin && window.location.origin !== 'null'
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://t.me/AbduvalijonSabinaoyBot';
+      const url = `${base}?name=${encodeURIComponent(state.formattedName)}`;
+      copyText(url).then(() => {
+        showToast('Shaxsiy havola nusxalandi!');
+      });
+    });
+
+    (function init() {
+      spawnFallingHearts();
+      setupAudioAutoplay();
+      const initialName = detectInitialName();
+      els.welcomeNameInput.value = initialName;
+      els.venueDisplay.textContent = WEDDING_CONFIG.venue;
+      els.tgStatusText.textContent = state.inTelegram
+        ? `Abduvalijon & Sabinaoy · ${initialName}`
+        : 'Abduvalijon & Sabinaoy · Mini App';
+      updateFormattedPreview();
+      highlightRsvpSelection();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    })();
+  </script>
+</body>
+</html>
